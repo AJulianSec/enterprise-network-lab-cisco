@@ -1,0 +1,289 @@
+!
+version 15.0
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname SW-DIRECCION
+!
+enable secret 5 <REDACTED>
+!
+!
+!
+!
+!
+aaa new-model
+!
+aaa authentication login default group radius local 
+!
+!
+!
+!
+ip ssh version 2
+no ip domain-lookup
+ip domain-name School.local
+!
+username SchoolAdmin secret 5 <REDACTED>
+!
+!
+ip dhcp snooping vlan 99,120,170,600,999
+ip dhcp snooping
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport access vlan 99
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+!
+interface FastEthernet0/2
+ switchport access vlan 120
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+!
+interface FastEthernet0/3
+ switchport access vlan 120
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 120,170,999
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport voice vlan 170
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky 0001.6432.4D01
+ switchport port-security mac-address sticky 0060.2FD8.A8B8
+!
+interface FastEthernet0/4
+ switchport access vlan 120
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+!
+interface FastEthernet0/5
+ switchport access vlan 120
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+!
+interface FastEthernet0/6
+ switchport access vlan 120
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+!
+interface FastEthernet0/7
+ switchport access vlan 120
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+!
+interface FastEthernet0/8
+ switchport access vlan 120
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+!
+interface FastEthernet0/9
+ switchport access vlan 120
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+!
+interface FastEthernet0/10
+ switchport access vlan 120
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+!
+interface FastEthernet0/11
+ switchport access vlan 120
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+!
+interface FastEthernet0/12
+ switchport access vlan 120
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+!
+interface FastEthernet0/13
+ switchport access vlan 120
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+!
+interface FastEthernet0/14
+ switchport access vlan 120
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+!
+interface FastEthernet0/15
+ switchport access vlan 600
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+ shutdown
+!
+interface FastEthernet0/16
+ switchport access vlan 600
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+ shutdown
+!
+interface FastEthernet0/17
+ switchport access vlan 600
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+ shutdown
+!
+interface FastEthernet0/18
+ switchport access vlan 600
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+ shutdown
+!
+interface FastEthernet0/19
+ switchport access vlan 600
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+ shutdown
+!
+interface FastEthernet0/20
+ switchport access vlan 600
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+ shutdown
+!
+interface FastEthernet0/21
+ switchport access vlan 600
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+ shutdown
+!
+interface FastEthernet0/22
+ switchport access vlan 600
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+ shutdown
+!
+interface FastEthernet0/23
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 99,120,600,999
+ ip dhcp snooping trust
+ switchport mode trunk
+!
+interface FastEthernet0/24
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 99,120,600,999
+ ip dhcp snooping trust
+ switchport mode trunk
+!
+interface GigabitEthernet0/1
+ switchport access vlan 600
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+ shutdown
+!
+interface GigabitEthernet0/2
+ switchport access vlan 600
+ ip dhcp snooping limit rate 30
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 3
+ switchport port-security mac-address sticky 
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan99
+ description vlan 99
+ ip address 192.168.200.12 255.255.255.224
+!
+ip default-gateway 192.168.200.1
+!
+banner motd #Acceso no authorizado#
+radius-server host 192.168.200.38 auth-port 1645 key <REDACTED>
+!
+!
+!
+ip access-list standard SSH-ADMIN
+ permit 192.168.200.0 0.0.0.31
+ deny any
+line con 0
+ password 7 <REDACTED>
+!
+line vty 0 4
+ access-class SSH-ADMIN in
+ password 7 <REDACTED>
+ transport input ssh
+line vty 5 15
+ access-class SSH-ADMIN in
+ password 7 <REDACTED>
+ transport input ssh
+!
+!
+!
+ntp server 192.168.200.39
+!
+end
+
