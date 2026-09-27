@@ -1,39 +1,39 @@
 <div align="center">
 
-# 🌐 Enterprise Network Infrastructure
+# 🌐 Infraestructura de Red Empresarial
 
-### Cisco · Enterprise Networking · Routing · Switching · Network Security
+### Cisco · Redes Empresariales · Routing · Switching · Seguridad
 
 **Diseño e implementación de una infraestructura de red empresarial utilizando Cisco IOS y Cisco Packet Tracer.**
 
 <br>
 
-[![Cisco](https://img.shields.io/badge/Cisco-IOS-1BA0D7?style=for-the-badge\&logo=cisco\&logoColor=white)](#)
+[![Cisco IOS](https://img.shields.io/badge/Cisco-IOS-1BA0D7?style=for-the-badge\&logo=cisco\&logoColor=white)](#)
 [![Packet Tracer](https://img.shields.io/badge/Cisco-Packet%20Tracer-1BA0D7?style=for-the-badge\&logo=cisco\&logoColor=white)](#)
 [![OSPF](https://img.shields.io/badge/Routing-OSPF-2E8B57?style=for-the-badge)](#)
 [![VLAN](https://img.shields.io/badge/Switching-VLANs-6A5ACD?style=for-the-badge)](#)
-[![LACP](https://img.shields.io/badge/Redundancy-LACP-FF8C00?style=for-the-badge)](#)
-[![SSH](https://img.shields.io/badge/Security-SSH-333333?style=for-the-badge)](#)
+[![LACP](https://img.shields.io/badge/Redundancia-LACP-FF8C00?style=for-the-badge)](#)
+[![SSH](https://img.shields.io/badge/Seguridad-SSH-333333?style=for-the-badge)](#)
 
 </div>
 
 ---
 
-## 📌 Project
+## 📌 Sobre el proyecto
 
-This project consists of the design and implementation of a **multi-layer enterprise network infrastructure**, developed to reproduce a realistic corporate networking environment.
+Este proyecto consiste en el **diseño, configuración y puesta en funcionamiento de una infraestructura de red empresarial multicapa**, desarrollada con Cisco Packet Tracer.
 
-The infrastructure combines **Layer 2 switching, Layer 3 routing, network segmentation, redundancy, dynamic routing and network security**.
+La infraestructura combina **switching de Capa 2, switching de Capa 3, routing dinámico, segmentación mediante VLAN, redundancia, seguridad y administración de dispositivos**.
 
-The project was designed and configured from scratch using **Cisco IOS** within **Cisco Packet Tracer**.
+El proyecto se ha planteado intentando reproducir una infraestructura similar a la que puede encontrarse en un entorno empresarial real, trabajando no solo la configuración inicial, sino también la **verificación y resolución de problemas de conectividad y protocolos**.
 
-> **Focus:** building, configuring, testing and troubleshooting an enterprise network rather than simply creating a topology.
+> **Objetivo:** diseñar, configurar, verificar y solucionar una infraestructura de red completa utilizando Cisco IOS.
 
 ---
 
-## 🏗️ Architecture
+## 🏗️ Arquitectura
 
-The network follows a hierarchical architecture based on **Core, Access and Routing layers**.
+La infraestructura sigue una arquitectura jerárquica dividida en **Core, Access y Routing**.
 
 ```text
                          ┌─────────────────┐
@@ -41,70 +41,72 @@ The network follows a hierarchical architecture based on **Core, Access and Rout
                          └────────┬────────┘
                                   │
                          ┌────────┴────────┐
-                         │   EDGE ROUTERS  │
-                         │    R1 / R2      │
+                         │  EDGE ROUTERS   │
+                         │     R1 / R2     │
                          └────────┬────────┘
                                   │
                     ┌─────────────┴─────────────┐
                     │                           │
              ┌──────┴──────┐             ┌──────┴──────┐
-             │    CORE 1   │◄───────────►│    CORE 2   │
+             │    CORE1    │◄───────────►│    CORE2    │
              │  L3 SWITCH  │             │  L3 SWITCH  │
              └──────┬──────┘             └──────┬──────┘
                     │                           │
-                    │       ┌───────────┐       │
-                    └──────►│  CORE 3   │◄──────┘
-                            │ L3 SWITCH │
-                            └─────┬─────┘
-                                  │
-                    ┌─────────────┴─────────────┐
-                    │                           │
-              ┌─────┴─────┐               ┌─────┴─────┐
-              │  ACCESS   │               │  ACCESS   │
-              │  SWITCHES │               │  SWITCHES │
-              └─────┬─────┘               └─────┬─────┘
-                    │                           │
-                 ENDPOINTS                   ENDPOINTS
+                    │        ┌───────────┐      │
+                    └───────►│   CORE3   │◄─────┘
+                             │ L3 SWITCH │
+                             └─────┬─────┘
+                                   │
+                    ┌──────────────┴──────────────┐
+                    │                             │
+              ┌─────┴─────┐                 ┌─────┴─────┐
+              │  ACCESS   │                 │  ACCESS   │
+              │ SWITCHES  │                 │ SWITCHES  │
+              └─────┬─────┘                 └─────┬─────┘
+                    │                             │
+                ENDPOINTS                      ENDPOINTS
 ```
 
-The Core layer provides **Layer 3 connectivity, OSPF, STP and redundant EtherChannel links**, while the Access layer provides endpoint connectivity and VLAN segmentation.
+El **Core** proporciona conectividad de Capa 3, OSPF, STP y enlaces redundantes mediante EtherChannel.
+
+Los switches de **Access** proporcionan conectividad a los dispositivos finales y segmentación mediante VLAN.
 
 ---
 
-# ⚙️ Technologies
+## ⚙️ Tecnologías
 
-<div align="center">
-
-| 🌐 Networking |     🔄 Routing     |   🔐 Security   |  🛡️ Redundancy |
-| :-----------: | :----------------: | :-------------: | :-------------: |
-|     VLANs     |        OSPF        |       SSH       |       STP       |
-|     802.1Q    | Inter-VLAN Routing |      RADIUS     |   EtherChannel  |
-|    Trunking   |   Static Routing   |  DHCP Snooping  |       LACP      |
-|  Access Ports |  Layer 3 Switching | Management VLAN | Redundant Links |
-
-</div>
+|         Área        | Tecnologías                                |
+| :-----------------: | ------------------------------------------ |
+|    **Switching**    | VLANs · 802.1Q · Access Ports · Trunking   |
+|     **Routing**     | Inter-VLAN Routing · Static Routing · OSPF |
+|      **Capa 3**     | Layer 3 Switching · SVIs                   |
+|   **Redundancia**   | STP · EtherChannel · LACP                  |
+|    **Seguridad**    | SSH · DHCP Snooping · RADIUS               |
+|  **Administración** | Management VLAN · SSH                      |
+|     **Wireless**    | Wireless LAN Controller                    |
+| **Troubleshooting** | Capa 2 · Capa 3 · Routing · Switching      |
 
 ---
 
-## 🌐 Network Segmentation
+## 🌐 Segmentación de red
 
-Multiple VLANs are implemented to separate the different network segments.
+La infraestructura utiliza diferentes VLANs para separar los distintos segmentos de la organización.
 
-|  VLAN | Purpose              |
-| :---: | -------------------- |
-|  `10` | Network Segment      |
-|  `20` | Network Segment      |
-|  `30` | Network Segment      |
-|  `40` | Network Segment      |
-|  `50` | Network Segment      |
-|  `60` | Network Segment      |
-|  `70` | Network Segment      |
-|  `99` | Management           |
-| `999` | Native / Unused VLAN |
+|  VLAN | Función                    |
+| :---: | -------------------------- |
+|  `10` | Segmento de red            |
+|  `20` | Segmento de red            |
+|  `30` | Segmento de red            |
+|  `40` | Segmento de red            |
+|  `50` | Segmento de red            |
+|  `60` | Segmento de red            |
+|  `70` | Segmento de red            |
+|  `99` | Administración             |
+| `999` | VLAN nativa / no utilizada |
 
-Additional VLANs are used according to the requirements of the different infrastructure segments.
+La **VLAN 99** está destinada a la administración de la infraestructura.
 
-The segmentation allows the network to isolate traffic and establish dedicated management and service areas.
+La segmentación permite separar el tráfico entre los diferentes segmentos y controlar su comunicación mediante routing de Capa 3.
 
 ---
 
@@ -112,117 +114,111 @@ The segmentation allows the network to isolate traffic and establish dedicated m
 
 ## OSPF
 
-OSPF is implemented between the three Layer 3 Core switches.
+Se ha implementado **OSPF entre los tres switches de Capa 3 del Core**.
 
-The project initially considered static routing, but dynamic routing was implemented to allow the Core infrastructure to **automatically exchange routing information**.
+Inicialmente se planteó utilizar routing estático, pero se optó por OSPF para permitir el intercambio dinámico de rutas entre los dispositivos Core.
 
-### Benefits demonstrated
+### Principales características
 
-* Automatic route learning
-* Dynamic route updates
-* Reduced manual configuration
-* Better adaptation to topology changes
-* Scalable Layer 3 architecture
+* Aprendizaje automático de redes remotas.
+* Intercambio dinámico de información de routing.
+* Actualización de rutas ante cambios en la topología.
+* Reducción de la configuración manual.
+* Mayor facilidad para ampliar la infraestructura.
 
 ```text
-             ┌──────────────┐
-             │    CORE 1    │
-             │    OSPF      │
-             └──────┬───────┘
-                    │
-              ┌─────┴─────┐
-              │           │
-        ┌─────▼─────┐ ┌───▼──────┐
-        │   CORE 2  │ │  CORE 3  │
-        │   OSPF    │ │   OSPF   │
-        └───────────┘ └──────────┘
+                 ┌──────────────┐
+                 │    CORE1     │
+                 │     OSPF     │
+                 └──────┬───────┘
+                        │
+                  ┌─────┴─────┐
+                  │           │
+           ┌──────▼─────┐ ┌───▼───────┐
+           │   CORE2    │ │   CORE3   │
+           │    OSPF    │ │    OSPF   │
+           └────────────┘ └───────────┘
 ```
 
 ---
 
-# 🔗 Redundancy
+# 🔗 Redundancia
 
-The Core infrastructure uses redundant connections between Layer 3 switches.
+La infraestructura Core utiliza diferentes mecanismos para mantener caminos redundantes y evitar puntos únicos de fallo.
 
-### EtherChannel
+## EtherChannel
 
-The Core links use **LACP EtherChannel** to combine multiple physical interfaces into logical links.
+Los enlaces entre los Core utilizan **EtherChannel mediante LACP**, agrupando varios enlaces físicos en un único enlace lógico.
 
-This provides:
+Esto permite:
 
-* Increased link capacity
-* Link redundancy
-* Simplified management
-* Better resilience against individual link failures
+* Agregar varios enlaces físicos.
+* Aumentar la capacidad disponible.
+* Mantener redundancia.
+* Mejorar la tolerancia ante fallos.
+* Simplificar la administración de los enlaces.
 
-### STP
+## STP
 
-Spanning Tree Protocol is implemented to prevent Layer 2 loops while maintaining redundant paths.
+**Spanning Tree Protocol** se utiliza para evitar bucles de Capa 2 manteniendo caminos redundantes.
 
-STP root priorities are configured according to the intended Core hierarchy.
+Se han configurado prioridades de STP para establecer la jerarquía de los dispositivos Core y determinar los Root Bridge.
 
 ---
 
-# 🔐 Network Security
+# 🔐 Seguridad
 
-Security has been incorporated into both the management and Layer 2 infrastructure.
+La seguridad se ha trabajado tanto en la administración de los dispositivos como en la Capa 2.
 
-### Administrative Access
+## Administración
 
-* SSH
-* Dedicated Management VLAN
-* RADIUS authentication
-* No Telnet management
+* SSH para acceso remoto.
+* Sin administración mediante Telnet.
+* VLAN dedicada para administración.
+* Autenticación mediante RADIUS.
 
-### Layer 2 Security
+## Seguridad de Capa 2
 
-* DHCP Snooping
-* VLAN segmentation
-* Native VLAN configuration
-* Controlled trunking
-* Dedicated management network
-
-The objective is to provide controlled access to the network infrastructure and reduce common Layer 2 attack surfaces.
+* DHCP Snooping.
+* Segmentación mediante VLANs.
+* VLAN nativa independiente.
+* Configuración diferenciada de puertos Access y Trunk.
+* Control de los enlaces de infraestructura.
 
 ---
 
 # 📡 Wireless
 
-A **Wireless LAN Controller (WLC)** is integrated into the infrastructure to provide centralized wireless network management.
+La infraestructura incorpora un **Wireless LAN Controller (WLC)** para la gestión centralizada de la red inalámbrica.
 
-The WLC is connected to the Layer 3 infrastructure and is reachable from the management network.
-
----
-
-# 🧪 Troubleshooting & Validation
-
-The project includes configuration validation and troubleshooting of real-world networking scenarios.
-
-Examples include:
-
-```text
-✓ VLAN connectivity
-✓ Inter-VLAN routing
-✓ OSPF neighbor relationships
-✓ Routing table verification
-✓ EtherChannel / LACP
-✓ STP root configuration
-✓ Trunk configuration
-✓ Native VLAN mismatches
-✓ DHCP Snooping
-✓ SSH connectivity
-✓ RADIUS authentication
-✓ WAN connectivity
-✓ Layer 2 / Layer 3 troubleshooting
-```
-
-The infrastructure was not only configured but also **tested and debugged when connectivity or protocol issues appeared**.
+El WLC está integrado con la infraestructura de Capa 3 y es accesible desde la red de administración.
 
 ---
 
-# 📁 Repository Structure
+# 🧪 Verificación y Troubleshooting
 
-The repository intentionally keeps a simple structure focused on the actual device configurations.
+Durante la implementación se han realizado pruebas de conectividad y comprobaciones de los diferentes protocolos.
+
+| Área              | Comprobaciones                      |
+| ----------------- | ----------------------------------- |
+| **VLANs**         | Creación, asignación y conectividad |
+| **Trunking**      | VLANs permitidas y VLAN nativa      |
+| **Routing**       | Tabla de routing y conectividad     |
+| **OSPF**          | Vecindades y rutas aprendidas       |
+| **STP**           | Root Bridge y estado de puertos     |
+| **EtherChannel**  | Port-Channel y estado LACP          |
+| **DHCP Snooping** | Estado y puertos confiables         |
+| **SSH**           | Acceso remoto                       |
+| **RADIUS**        | Autenticación                       |
+| **WAN**           | Conectividad entre redes            |
+
+Durante el desarrollo también se han identificado y corregido problemas relacionados con **VLANs nativas, routing, conectividad entre VLANs y negociación de EtherChannel**.
+
+---
+
+# 📁 Estructura del repositorio
+
+El repositorio mantiene una estructura sencilla centrada en las configuraciones de los dispositivos.
 
 ```text
 enterprise-network-infrastructure/
@@ -247,55 +243,94 @@ enterprise-network-infrastructure/
         └── ...
 ```
 
-Each configuration is separated according to the role of the device:
+Las configuraciones están separadas según el rol de cada dispositivo:
 
 **Routers → Core → Access Switches**
 
 ---
 
-# 🧠 Skills Demonstrated
+# 🧠 Áreas trabajadas
 
 <div align="center">
 
-**Cisco IOS** · **Enterprise Networking** · **VLANs** · **Routing** · **OSPF**
-**STP** · **EtherChannel** · **LACP** · **SSH** · **RADIUS**
-**DHCP Snooping** · **Network Segmentation** · **Troubleshooting**
+<table>
+<tr>
+<td align="center" width="33%">
+
+### Switching
+
+VLANs
+802.1Q
+Trunking
+Access Ports
+STP
+EtherChannel
+LACP
+
+</td>
+
+<td align="center" width="33%">
+
+### Routing
+
+Inter-VLAN Routing
+Layer 3 Switching
+Static Routing
+OSPF
+Default Routes
+SVIs
+
+</td>
+
+<td align="center" width="33%">
+
+### Seguridad
+
+SSH
+RADIUS
+DHCP Snooping
+Management VLAN
+Native VLAN
+Segmentación
+
+</td>
+</tr>
+</table>
 
 </div>
 
 ---
 
-# 🎯 Project Objectives
+# 🎯 Objetivos del proyecto
 
-The project was developed with the following objectives:
-
-* Design a scalable enterprise network architecture.
-* Implement VLAN-based network segmentation.
-* Configure Layer 3 switching.
-* Implement dynamic routing using OSPF.
-* Configure redundant Core connectivity.
-* Implement EtherChannel using LACP.
-* Configure STP and root bridge priorities.
-* Secure administrative access using SSH.
-* Implement centralized authentication using RADIUS.
-* Implement DHCP Snooping.
-* Integrate a Wireless LAN Controller.
-* Troubleshoot Layer 2 and Layer 3 connectivity issues.
-* Document the final Cisco IOS configurations.
+* Diseñar una infraestructura de red empresarial multicapa.
+* Implementar segmentación mediante VLANs.
+* Configurar switches de Capa 2 y Capa 3.
+* Implementar routing Inter-VLAN.
+* Configurar OSPF entre los dispositivos Core.
+* Implementar STP y EtherChannel.
+* Configurar LACP para enlaces redundantes.
+* Implementar SSH para la administración de dispositivos.
+* Integrar autenticación mediante RADIUS.
+* Configurar DHCP Snooping.
+* Integrar un Wireless LAN Controller.
+* Realizar pruebas de conectividad.
+* Resolver problemas de Capa 2 y Capa 3.
+* Mantener las configuraciones organizadas por dispositivo.
 
 ---
 
-## 👤 Author
+## 👤 Autor
 
 <div align="center">
 
-### Adrià Julián
+# Adrià Julián
 
-**Network & Cybersecurity Student**
+**Estudiante de Redes, Sistemas y Ciberseguridad**
 
-Networking · Systems Administration · Cybersecurity
+Networking · Administración de Sistemas · Ciberseguridad
 
-[![Website](https://img.shields.io/badge/Website-adriajulian.com-111111?style=for-the-badge\&logo=google-chrome\&logoColor=white)](https://www.adriajulian.com/)
+[![Web](https://img.shields.io/badge/Web-adriajulian.com-111111?style=for-the-badge\&logo=google-chrome\&logoColor=white)](https://www.adriajulian.com/)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Adrià%20Julián-0A66C2?style=for-the-badge\&logo=linkedin\&logoColor=white)](https://www.linkedin.com/in/adriajulian/)
 
 </div>
@@ -304,8 +339,8 @@ Networking · Systems Administration · Cybersecurity
 
 <div align="center">
 
-### 🚀 Enterprise Networking Project
+**Proyecto personal de infraestructura de redes**
 
-**Designed · Configured · Tested · Troubleshot**
+Cisco IOS · Cisco Packet Tracer · Networking
 
 </div>
