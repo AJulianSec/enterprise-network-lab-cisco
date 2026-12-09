@@ -1,346 +1,119 @@
-<div align="center">
+# Red empresarial con Cisco IOS
 
-# 🌐 Infraestructura de Red Empresarial
+Red de un centro de formación profesional (seis aulas, profesores, secretaría, dirección, marketing y CPD) montada en Cisco Packet Tracer. Diseño jerárquico con redundancia en cada capa: dos salidas a Internet, dos routers de borde, tres switches de núcleo y once switches de acceso.
 
-### Cisco · Redes Empresariales · Routing · Switching · Seguridad
+El repositorio contiene la configuración exportada de los 16 equipos y una memoria en PDF con el análisis, el direccionamiento y las pruebas.
 
-**Diseño e implementación de una infraestructura de red empresarial utilizando Cisco IOS y Cisco Packet Tracer.**
+Portfolio: [adriajulian.com](https://www.adriajulian.com/)
 
-<br>
-
-[![Cisco IOS](https://img.shields.io/badge/Cisco-IOS-1BA0D7?style=for-the-badge\&logo=cisco\&logoColor=white)](#)
-[![Packet Tracer](https://img.shields.io/badge/Cisco-Packet%20Tracer-1BA0D7?style=for-the-badge\&logo=cisco\&logoColor=white)](#)
-[![OSPF](https://img.shields.io/badge/Routing-OSPF-2E8B57?style=for-the-badge)](#)
-[![VLAN](https://img.shields.io/badge/Switching-VLANs-6A5ACD?style=for-the-badge)](#)
-[![LACP](https://img.shields.io/badge/Redundancia-LACP-FF8C00?style=for-the-badge)](#)
-[![SSH](https://img.shields.io/badge/Seguridad-SSH-333333?style=for-the-badge)](#)
-
-</div>
-
----
-
-## 📌 Sobre el proyecto
-
-Este proyecto consiste en el **diseño, configuración y puesta en funcionamiento de una infraestructura de red empresarial multicapa**, desarrollada con Cisco Packet Tracer.
-
-La infraestructura combina **switching de Capa 2, switching de Capa 3, routing dinámico, segmentación mediante VLAN, redundancia, seguridad y administración de dispositivos**.
-
-El proyecto se ha planteado intentando reproducir una infraestructura similar a la que puede encontrarse en un entorno empresarial real, trabajando no solo la configuración inicial, sino también la **verificación y resolución de problemas de conectividad y protocolos**.
-
-> **Objetivo:** diseñar, configurar, verificar y solucionar una infraestructura de red completa utilizando Cisco IOS.
-
----
-
-## 🏗️ Arquitectura
-
-La infraestructura sigue una arquitectura jerárquica dividida en **Core, Access y Routing**.
+## Topología
 
 ```text
-                         ┌─────────────────┐
-                         │    INTERNET     │
-                         └────────┬────────┘
-                                  │
-                         ┌────────┴────────┐
-                         │  EDGE ROUTERS   │
-                         │     R1 / R2     │
-                         └────────┬────────┘
-                                  │
-                    ┌─────────────┴─────────────┐
-                    │                           │
-             ┌──────┴──────┐             ┌──────┴──────┐
-             │    CORE1    │◄───────────►│    CORE2    │
-             │  L3 SWITCH  │             │  L3 SWITCH  │
-             └──────┬──────┘             └──────┬──────┘
-                    │                           │
-                    │        ┌───────────┐      │
-                    └───────►│   CORE3   │◄─────┘
-                             │ L3 SWITCH │
-                             └─────┬─────┘
-                                   │
-                    ┌──────────────┴──────────────┐
-                    │                             │
-              ┌─────┴─────┐                 ┌─────┴─────┐
-              │  ACCESS   │                 │  ACCESS   │
-              │ SWITCHES  │                 │ SWITCHES  │
-              └─────┬─────┘                 └─────┬─────┘
-                    │                             │
-                ENDPOINTS                      ENDPOINTS
+         ISP1                    ISP2
+           |  \                /  |
+           |    \            /    |
+          R1 ------ HSRP ------- R2        VIP 192.168.1.254 (R1 activo, prioridad 150)
+           |    \            /    |
+           |      \        /      |
+        CORE2 ===== Po3 ===== CORE3        capa 3, OSPF área 0
+             \\                //
+             Po2             Po1           EtherChannel LACP
+                \\          //
+                   CORE1                   raíz STP (prioridad 24576)
+                     |
+   +-------+-------+-+-----+-------+-- ... --+
+ SW-ASIR SW-DAW  SW-SMR  SW-CPD   ...          11 switches de acceso,
+                                               cada uno con dos trunks al núcleo
 ```
 
-El **Core** proporciona conectividad de Capa 3, OSPF, STP y enlaces redundantes mediante EtherChannel.
+| Capa | Equipos | Función |
+|---|---|---|
+| Borde | R1, R2 (ISR4331) | Un ISP por router y puerta de enlace redundante con HSRPv2 |
+| Núcleo | CORE1, CORE2, CORE3 | Routing entre VLAN (SVI), OSPF y EtherChannel LACP entre los tres |
+| Acceso | 11 switches de capa 2 | Un switch por zona con doble uplink 802.1Q |
 
-Los switches de **Access** proporcionan conectividad a los dispositivos finales y segmentación mediante VLAN.
+## VLAN y direccionamiento
 
----
+El direccionamiento usa VLSM según el tamaño de cada zona. Cada core tiene una SVI en cada VLAN (.1, .2 y .3). El DHCP está centralizado en 192.168.200.36 mediante `ip helper-address`.
 
-## ⚙️ Tecnologías
+| VLAN | Zona | Red |
+|---:|---|---|
+| 10 | Aula ASIR | 192.168.10.0/24 |
+| 20 | Aula DAW | 192.168.20.0/25 |
+| 30 | Aula Taller | 192.168.30.0/24 |
+| 40 | Máster de ciberseguridad | 192.168.40.0/24 |
+| 50 | Aula Videojuegos / VR | 192.168.20.128/25 |
+| 60 | Aula SMR | 192.168.60.0/24 |
+| 70 | Secretaría | 192.168.100.48/28 |
+| 99 | Gestión de equipos | 192.168.200.0/27 |
+| 100 | Profesores | 192.168.100.0/27 |
+| 120 | Dirección | 192.168.100.64/29 |
+| 140 | Marketing | 192.168.100.72/29 |
+| 170 | VoIP | 192.168.100.32/28 |
+| 300 | Wi-Fi privada | 192.168.150.0/24 |
+| 350 | Wi-Fi pública | 192.168.160.0/24 |
+| 400 | Servidores (DHCP, RADIUS) | 192.168.200.32/28 |
+| 450 | CPD | 192.168.201.0/24 |
+| 600 | Puertos sin uso | 192.168.240.0/24 |
+| 999 | VLAN nativa, sin hosts | 192.168.250.0/24 |
 
-|         Área        | Tecnologías                                |
-| :-----------------: | ------------------------------------------ |
-|    **Switching**    | VLANs · 802.1Q · Access Ports · Trunking   |
-|     **Routing**     | Inter-VLAN Routing · Static Routing · OSPF |
-|      **Capa 3**     | Layer 3 Switching · SVIs                   |
-|   **Redundancia**   | STP · EtherChannel · LACP                  |
-|    **Seguridad**    | SSH · DHCP Snooping · RADIUS               |
-|  **Administración** | Management VLAN · SSH                      |
-|     **Wireless**    | Wireless LAN Controller                    |
-| **Troubleshooting** | Capa 2 · Capa 3 · Routing · Switching      |
+Los puertos de acceso que no se usan están asignados a la VLAN 600.
 
----
+## Redundancia
 
-## 🌐 Segmentación de red
+- **HSRPv2** entre R1 y R2 con la IP virtual 192.168.1.254. R1 es el router activo (prioridad 150, preempt).
+- **OSPF** (proceso 1, área 0) entre los tres cores. Las rutas por defecto estáticas hacia los routers tienen distancia administrativa 200 y quedan como respaldo.
+- **EtherChannel LACP** en modo `active` entre los tres cores: Po1 (CORE1–CORE3), Po2 (CORE1–CORE2) y Po3 (CORE2–CORE3).
+- **STP**: CORE1 es la raíz de todas las VLAN (prioridad 24576).
+- Cada switch de acceso sube al núcleo por dos trunks (Fa0/23 y Fa0/24).
 
-La infraestructura utiliza diferentes VLANs para separar los distintos segmentos de la organización.
+## Seguridad
 
-|  VLAN | Función                    |
-| :---: | -------------------------- |
-|  `10` | Segmento de red            |
-|  `20` | Segmento de red            |
-|  `30` | Segmento de red            |
-|  `40` | Segmento de red            |
-|  `50` | Segmento de red            |
-|  `60` | Segmento de red            |
-|  `70` | Segmento de red            |
-|  `99` | Administración             |
-| `999` | VLAN nativa / no utilizada |
+Gestión:
 
-La **VLAN 99** está destinada a la administración de la infraestructura.
+- SSH v2 como único acceso remoto (`transport input ssh`).
+- ACL `SSH-ADMIN` en las líneas VTY: solo se puede entrar desde la VLAN 99.
+- Login contra RADIUS (192.168.200.38), con usuario local de respaldo.
+- `service password-encryption`, `enable secret` y longitud mínima de contraseña de 10 caracteres en los routers.
 
-La segmentación permite separar el tráfico entre los diferentes segmentos y controlar su comunicación mediante routing de Capa 3.
+Capa 2, en los switches de acceso:
 
----
+- DHCP snooping por VLAN. Los trunks son puertos de confianza; el resto tiene un límite de 30 paquetes/s.
+- Port-security con un máximo de 3 MAC por puerto y aprendizaje `sticky`.
+- VLAN nativa 999 sin hosts y lista explícita de VLAN permitidas en cada trunk.
 
-# 🔄 Routing
+Las contraseñas, los hashes y la clave RADIUS de las configuraciones están sustituidos por `<REDACTED>`.
 
-## OSPF
+## Verificación
 
-Se ha implementado **OSPF entre los tres switches de Capa 3 del Core**.
+| Área | Comandos |
+|---|---|
+| VLAN y trunks | `show vlan brief`, `show interfaces trunk` |
+| EtherChannel | `show etherchannel summary` |
+| STP | `show spanning-tree root` |
+| OSPF | `show ip ospf neighbor`, `show ip route ospf` |
+| HSRP | `show standby brief` |
+| DHCP snooping | `show ip dhcp snooping` |
+| Gestión | SSH a 192.168.200.x desde la VLAN 99 |
 
-Inicialmente se planteó utilizar routing estático, pero se optó por OSPF para permitir el intercambio dinámico de rutas entre los dispositivos Core.
+Durante el montaje corregí fallos de VLAN nativa entre trunks, de routing entre VLAN y de negociación LACP.
 
-### Principales características
+## Pendiente
 
-* Aprendizaje automático de redes remotas.
-* Intercambio dinámico de información de routing.
-* Actualización de rutas ante cambios en la topología.
-* Reducción de la configuración manual.
-* Mayor facilidad para ampliar la infraestructura.
+- CORE1 tiene definidas las ACL por departamento (`ACL-SECRETARIA`, `ACL-DIRECCION`, `ACL-WIFI-PUBLICA`…), pero todavía no están aplicadas a las SVI con `ip access-group` ni replicadas en CORE2 y CORE3.
+- R1 y R2 no tienen NAT configurado.
+
+## Estructura
 
 ```text
-                 ┌──────────────┐
-                 │    CORE1     │
-                 │     OSPF     │
-                 └──────┬───────┘
-                        │
-                  ┌─────┴─────┐
-                  │           │
-           ┌──────▼─────┐ ┌───▼───────┐
-           │   CORE2    │ │   CORE3   │
-           │    OSPF    │ │    OSPF   │
-           └────────────┘ └───────────┘
+Configs/
+├── routers/    R1_config.txt, R2_config.txt
+├── cores/      CORE1-config.txt, CORE2-config.txt, CORE3-config.txt
+└── switches/   SW-<ZONA>-config.txt (11 archivos)
+Infraestructura_Red_Empresarial_Portfolio_Adria_Julian.pdf
 ```
 
----
+## Autor
 
-# 🔗 Redundancia
-
-La infraestructura Core utiliza diferentes mecanismos para mantener caminos redundantes y evitar puntos únicos de fallo.
-
-## EtherChannel
-
-Los enlaces entre los Core utilizan **EtherChannel mediante LACP**, agrupando varios enlaces físicos en un único enlace lógico.
-
-Esto permite:
-
-* Agregar varios enlaces físicos.
-* Aumentar la capacidad disponible.
-* Mantener redundancia.
-* Mejorar la tolerancia ante fallos.
-* Simplificar la administración de los enlaces.
-
-## STP
-
-**Spanning Tree Protocol** se utiliza para evitar bucles de Capa 2 manteniendo caminos redundantes.
-
-Se han configurado prioridades de STP para establecer la jerarquía de los dispositivos Core y determinar los Root Bridge.
-
----
-
-# 🔐 Seguridad
-
-La seguridad se ha trabajado tanto en la administración de los dispositivos como en la Capa 2.
-
-## Administración
-
-* SSH para acceso remoto.
-* Sin administración mediante Telnet.
-* VLAN dedicada para administración.
-* Autenticación mediante RADIUS.
-
-## Seguridad de Capa 2
-
-* DHCP Snooping.
-* Segmentación mediante VLANs.
-* VLAN nativa independiente.
-* Configuración diferenciada de puertos Access y Trunk.
-* Control de los enlaces de infraestructura.
-
----
-
-# 📡 Wireless
-
-La infraestructura incorpora un **Wireless LAN Controller (WLC)** para la gestión centralizada de la red inalámbrica.
-
-El WLC está integrado con la infraestructura de Capa 3 y es accesible desde la red de administración.
-
----
-
-# 🧪 Verificación y Troubleshooting
-
-Durante la implementación se han realizado pruebas de conectividad y comprobaciones de los diferentes protocolos.
-
-| Área              | Comprobaciones                      |
-| ----------------- | ----------------------------------- |
-| **VLANs**         | Creación, asignación y conectividad |
-| **Trunking**      | VLANs permitidas y VLAN nativa      |
-| **Routing**       | Tabla de routing y conectividad     |
-| **OSPF**          | Vecindades y rutas aprendidas       |
-| **STP**           | Root Bridge y estado de puertos     |
-| **EtherChannel**  | Port-Channel y estado LACP          |
-| **DHCP Snooping** | Estado y puertos confiables         |
-| **SSH**           | Acceso remoto                       |
-| **RADIUS**        | Autenticación                       |
-| **WAN**           | Conectividad entre redes            |
-
-Durante el desarrollo también se han identificado y corregido problemas relacionados con **VLANs nativas, routing, conectividad entre VLANs y negociación de EtherChannel**.
-
----
-
-# 📁 Estructura del repositorio
-
-El repositorio mantiene una estructura sencilla centrada en las configuraciones de los dispositivos.
-
-```text
-enterprise-network-infrastructure/
-│
-├── README.md
-│
-└── configs/
-    │
-    ├── routers/
-    │   ├── R1.txt
-    │   └── R2.txt
-    │
-    ├── cores/
-    │   ├── CORE1.txt
-    │   ├── CORE2.txt
-    │   └── CORE3.txt
-    │
-    └── switches/
-        ├── SW01.txt
-        ├── SW02.txt
-        ├── SW03.txt
-        └── ...
-```
-
-Las configuraciones están separadas según el rol de cada dispositivo:
-
-**Routers → Core → Access Switches**
-
----
-
-# 🧠 Áreas trabajadas
-
-<div align="center">
-
-<table>
-<tr>
-<td align="center" width="33%">
-
-### Switching
-
-VLANs
-802.1Q
-Trunking
-Access Ports
-STP
-EtherChannel
-LACP
-
-</td>
-
-<td align="center" width="33%">
-
-### Routing
-
-Inter-VLAN Routing
-Layer 3 Switching
-Static Routing
-OSPF
-Default Routes
-SVIs
-
-</td>
-
-<td align="center" width="33%">
-
-### Seguridad
-
-SSH
-RADIUS
-DHCP Snooping
-Management VLAN
-Native VLAN
-Segmentación
-
-</td>
-</tr>
-</table>
-
-</div>
-
----
-
-# 🎯 Objetivos del proyecto
-
-* Diseñar una infraestructura de red empresarial multicapa.
-* Implementar segmentación mediante VLANs.
-* Configurar switches de Capa 2 y Capa 3.
-* Implementar routing Inter-VLAN.
-* Configurar OSPF entre los dispositivos Core.
-* Implementar STP y EtherChannel.
-* Configurar LACP para enlaces redundantes.
-* Implementar SSH para la administración de dispositivos.
-* Integrar autenticación mediante RADIUS.
-* Configurar DHCP Snooping.
-* Integrar un Wireless LAN Controller.
-* Realizar pruebas de conectividad.
-* Resolver problemas de Capa 2 y Capa 3.
-* Mantener las configuraciones organizadas por dispositivo.
-
----
-
-## 👤 Autor
-
-<div align="center">
-
-# Adrià Julián
-
-**Estudiante de Redes, Sistemas y Ciberseguridad**
-
-Networking · Administración de Sistemas · Ciberseguridad
-
-[![Web](https://img.shields.io/badge/Web-adriajulian.com-111111?style=for-the-badge\&logo=google-chrome\&logoColor=white)](https://www.adriajulian.com/)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Adrià%20Julián-0A66C2?style=for-the-badge\&logo=linkedin\&logoColor=white)](https://www.linkedin.com/in/adriajulian/)
-
-</div>
-
----
-
-<div align="center">
-
-**Proyecto personal de infraestructura de redes**
-
-Cisco IOS · Cisco Packet Tracer · Networking
-
-</div>
+Adrià Julián, estudiante de CFGS ASIR con perfil de ciberseguridad.
+[Web](https://www.adriajulian.com/) · [LinkedIn](https://www.linkedin.com/in/adriajulian/)
