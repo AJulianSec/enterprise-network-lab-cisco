@@ -82,7 +82,7 @@ Capa 2, en los switches de acceso:
 - Port-security con un máximo de 3 MAC por puerto y aprendizaje `sticky`.
 - VLAN nativa 999 sin hosts y lista explícita de VLAN permitidas en cada trunk.
 
-Las contraseñas, los hashes y la clave RADIUS de las configuraciones están sustituidos por `<REDACTED>`.
+Las contraseñas, los hashes y la clave RADIUS de las configuraciones están sustituidos por `<REDACTED>`. Una comprobación en GitHub Actions falla si algún archivo vuelve a incluir un hash sin tapar.
 
 ## Verificación
 
@@ -102,6 +102,16 @@ Durante el montaje corregí fallos de VLAN nativa entre trunks, de routing entre
 
 - CORE1 tiene definidas las ACL por departamento (`ACL-SECRETARIA`, `ACL-DIRECCION`, `ACL-WIFI-PUBLICA`…), pero todavía no están aplicadas a las SVI con `ip access-group` ni replicadas en CORE2 y CORE3.
 - R1 y R2 no tienen NAT configurado.
+
+Revisión de hardening (diciembre de 2026), cosas que una auditoría marcaría:
+
+| Falta | Por qué importa |
+|---|---|
+| BPDU Guard y PortFast en los puertos de acceso | Un switch conectado en un aula podría participar en STP y mover la raíz. |
+| Dynamic ARP Inspection | DHCP snooping ya está activo, que es lo que DAI necesita para frenar el ARP spoofing. |
+| `exec-timeout` en consola y VTY | Una sesión de administración abierta queda disponible para quien llegue después. |
+| Syslog centralizado y NTP en todos los equipos | Sin logs con hora fiable no se puede reconstruir un incidente. |
+| `enable secret` tipo 8/9 en vez de tipo 5 | El tipo 5 es MD5; el tipo 7 de `service password-encryption` solo oculta a la vista y se revierte al momento. |
 
 ## Estructura
 
