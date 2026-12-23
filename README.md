@@ -123,6 +123,10 @@ Configs/
 Infraestructura_Red_Empresarial_Portfolio_Adria_Julian.pdf
 ```
 
+## Licencia
+
+[MIT](LICENSE): puedes reutilizar las configuraciones y la memoria citando al autor.
+
 ## Autor
 
 Adrià Julián, estudiante de CFGS ASIR con perfil de ciberseguridad.
