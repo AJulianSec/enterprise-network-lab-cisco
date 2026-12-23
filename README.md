@@ -4,7 +4,7 @@ Red de un centro de formación profesional (seis aulas, profesores, secretaría,
 
 El repositorio contiene la configuración exportada de los 16 equipos y una [memoria en PDF](Infraestructura_Red_Empresarial_Portfolio_Adria_Julian.pdf) con el análisis, el direccionamiento y las pruebas. No son de la misma versión de la red: las diferencias están en [Memoria y configuraciones](#memoria-y-configuraciones).
 
-> **English:** campus network built in Cisco Packet Tracer: 2 edge routers with HSRP, 3 layer-3 core switches with OSPF and LACP, 11 access switches and 18 VLANs. The repository holds the exported configurations (secrets redacted) and a design report in Spanish.
+> **English:** campus network built in Cisco Packet Tracer: 2 edge routers, 3 layer-3 core switches with OSPF and LACP, 11 access switches and 18 VLANs. The repository holds the exported configurations (secrets redacted) and a design report in Spanish.
 
 Portfolio: [adriajulian.com](https://www.adriajulian.com/)
 
@@ -18,7 +18,7 @@ Esquema simplificado:
          ISP1                    ISP2
            |  \                /  |
            |    \            /    |
-          R1 ------ HSRP ------- R2        VIP 192.168.1.254 (R1 activo, prioridad 150)
+          R1 ------------------- R2        un ISP principal por router
            |    \            /    |
            |      \        /      |
         CORE2 ===== Po3 ===== CORE3        capa 3, OSPF área 0
@@ -34,7 +34,7 @@ Esquema simplificado:
 
 | Capa | Equipos | Función |
 |---|---|---|
-| Borde | R1, R2 (ISR4331) | Un ISP por router y puerta de enlace redundante con HSRPv2 |
+| Borde | R1, R2 (ISR4331) | Salida a Internet por dos proveedores |
 | Núcleo | CORE1, CORE2, CORE3 | Routing entre VLAN (SVI), OSPF y EtherChannel LACP entre los tres |
 | Acceso | 11 switches de capa 2 | Un switch por zona con doble uplink 802.1Q |
 
@@ -67,7 +67,7 @@ Los puertos de acceso que no se usan están asignados a la VLAN 600.
 
 ## Redundancia
 
-- **HSRPv2** entre R1 y R2 con la IP virtual 192.168.1.254. R1 es el router activo (prioridad 150, preempt).
+- **HSRPv2** está configurado en R1 y R2, pero no llega a dar redundancia: cada router lo tiene en un enlace /30 distinto. Ver [Pendiente](#pendiente).
 - **OSPF** (proceso 1, área 0) entre los tres cores, que forman la adyacencia por la VLAN 99. Las rutas por defecto estáticas hacia los routers tienen distancia administrativa 200 y quedan como respaldo.
 - **EtherChannel LACP** en modo `active` entre los tres cores: Po1 (CORE1–CORE3), Po2 (CORE1–CORE2) y Po3 (CORE2–CORE3).
 - **STP**: CORE1 es la raíz de todas las VLAN (prioridad 24576).
@@ -126,9 +126,11 @@ Si algo no coincide, lo que se puede comprobar en este repositorio son los archi
 
 ## Pendiente
 
+- **HSRP en los cores.** Los equipos usan como puerta de enlace la SVI de CORE1 (.1), así que si CORE1 cae se quedan sin salida. El HSRP de R1 y R2 no lo evita: están en redes /30 distintas y la IP virtual 192.168.1.254 no pertenece a ninguna. La solución es configurarlo en las SVI de los cores, con la .1 como IP virtual.
+- `Fa0/3` de SW-MARKETING está en la VLAN 70 (Secretaría) en vez de en la 140.
 - `ip dhcp snooping` (el comando global) falta en SW-ASIR y SW-TALLER. Tienen la lista de VLAN, pero sin ese comando la protección no actúa.
 - R1 y R2 aceptan SSH desde cualquier red: falta crear la ACL `SSH-ADMIN` y aplicarla en las líneas VTY.
-- Cuatro trunks no usan la VLAN nativa 999: `Fa0/3` de SW-PROFESORES (100) y de SW-SECRETARIA (70), y `Fa0/22` y `Gi0/1` de SW-SALON (99). Los EtherChannel entre cores no definen VLAN nativa, así que usan la 1.
+- Dos puertos con teléfono y PC son trunk en vez de acceso con VLAN de voz: `Fa0/3` de SW-PROFESORES (nativa 100) y de SW-SECRETARIA (nativa 70). En SW-SALON, `Fa0/22` y `Gi0/1` usan la nativa 99 para la gestión de los puntos de acceso. Los EtherChannel entre cores no definen VLAN nativa, así que usan la 1.
 - CORE1 tiene definidas las ACL por departamento (`ACL-SECRETARIA`, `ACL-DIRECCION`, `ACL-WIFI-PUBLICA`…), pero todavía no están aplicadas a las SVI con `ip access-group` ni replicadas en CORE2 y CORE3.
 - R1 y R2 no tienen NAT configurado.
 
