@@ -157,9 +157,17 @@ docs/img/       topology and OSPF neighbours
 Infraestructura_Red_Empresarial_Portfolio_Adria_Julian.pdf
 ```
 
+## Responsible use
+
+This lab is study material. Apply these configurations only to labs or to networks you own or have written permission to manage.
+
+Using this project for illegal or harmful activities is not acceptable. Permission to use the code is not permission to access other people's systems. You are responsible for how you use it.
+
 ## License
 
-[MIT](LICENSE): you may reuse the configurations and the report as long as you credit the author.
+[CC BY-NC-ND 4.0](LICENSE) ([summary](https://creativecommons.org/licenses/by-nc-nd/4.0/)). You may share the original material for free if you credit the author. You may not use it commercially or publish modified versions.
+
+Versions published before 28 December 2026 were released under the MIT License and keep it. Third-party dependencies keep their own licenses.
 
 ## Author
 
