@@ -1,165 +1,167 @@
-# Red empresarial con Cisco IOS
+# Enterprise network with Cisco IOS
 
-Red de un centro de formación profesional (seis aulas, profesores, secretaría, dirección, marketing y CPD) montada en Cisco Packet Tracer. Diseño jerárquico con redundancia en cada capa: dos salidas a Internet, dos routers de borde, tres switches de núcleo y once switches de acceso.
+🌐 **English** · [Español](README.es.md)
 
-El repositorio contiene la configuración exportada de los 16 equipos y una [memoria en PDF](Infraestructura_Red_Empresarial_Portfolio_Adria_Julian.pdf) con el análisis, el direccionamiento y las pruebas. No son de la misma versión de la red: las diferencias están en [Memoria y configuraciones](#memoria-y-configuraciones).
+Network for a vocational training centre (six classrooms, teachers, administration office, management, marketing and data centre) built in Cisco Packet Tracer. Hierarchical design with redundancy at every layer: two Internet uplinks, two edge routers, three core switches and eleven access switches.
 
-> **English:** campus network built in Cisco Packet Tracer: 2 edge routers, 3 layer-3 core switches with OSPF and LACP, 11 access switches and 18 VLANs. The repository holds the exported configurations (secrets redacted) and a design report in Spanish.
+The repository holds the exported configuration of all 16 devices and a [design report in PDF](Infraestructura_Red_Empresarial_Portfolio_Adria_Julian.pdf) (in Spanish) with the analysis, addressing and tests. They do not come from the same version of the network: the differences are listed in [Report and configurations](#report-and-configurations).
 
 Portfolio: [adriajulian.com](https://www.adriajulian.com/)
 
-## Topología
+## Topology
 
-![Topología en Packet Tracer: dos ISP, dos routers, tres cores y once switches de acceso](docs/img/topologia.png)
+![Packet Tracer topology: two ISPs, two routers, three cores and eleven access switches](docs/img/topologia.png)
 
-Esquema simplificado:
+Simplified diagram:
 
 ```text
          ISP1                    ISP2
            |  \                /  |
            |    \            /    |
-          R1 ------------------- R2        un ISP principal por router
+          R1 ------------------- R2        one primary ISP per router
            |    \            /    |
            |      \        /      |
-        CORE2 ===== Po3 ===== CORE3        capa 3, OSPF área 0
+        CORE2 ===== Po3 ===== CORE3        layer 3, OSPF area 0
              \\                //
-             Po2             Po1           EtherChannel LACP
+             Po2             Po1           LACP EtherChannel
                 \\          //
-                   CORE1                   raíz STP (prioridad 24576)
+                   CORE1                   STP root (priority 24576)
                      |
    +-------+-------+-+-----+-------+-- ... --+
- SW-ASIR SW-DAW  SW-SMR  SW-CPD   ...          11 switches de acceso,
-                                               cada uno con dos trunks al núcleo
+ SW-ASIR SW-DAW  SW-SMR  SW-CPD   ...          11 access switches,
+                                               each with two trunks to the core
 ```
 
-| Capa | Equipos | Función |
+| Layer | Devices | Role |
 |---|---|---|
-| Borde | R1, R2 (ISR4331) | Salida a Internet por dos proveedores |
-| Núcleo | CORE1, CORE2, CORE3 | Routing entre VLAN (SVI), OSPF y EtherChannel LACP entre los tres |
-| Acceso | 11 switches de capa 2 | Un switch por zona con doble uplink 802.1Q |
+| Edge | R1, R2 (ISR4331) | Internet access through two providers |
+| Core | CORE1, CORE2, CORE3 | Inter-VLAN routing (SVIs), OSPF and LACP EtherChannel between the three |
+| Access | 11 layer-2 switches | One switch per area with a dual 802.1Q uplink |
 
-## VLAN y direccionamiento
+## VLANs and addressing
 
-El direccionamiento usa VLSM según el tamaño de cada zona. Cada core tiene una SVI en cada VLAN (.1, .2 y .3). El DHCP está centralizado en 192.168.200.36 mediante `ip helper-address`.
+Addressing uses VLSM according to the size of each area. Every core has an SVI in every VLAN (.1, .2 and .3). DHCP is centralised at 192.168.200.36 through `ip helper-address`.
 
-| VLAN | Zona | Red |
+ASIR, DAW and SMR are Spanish vocational training programmes: systems and network administration, web development, and computer systems and networks.
+
+| VLAN | Area | Network |
 |---:|---|---|
-| 10 | Aula ASIR | 192.168.10.0/24 |
-| 20 | Aula DAW | 192.168.20.0/25 |
-| 30 | Aula Taller | 192.168.30.0/24 |
-| 40 | Máster de ciberseguridad | 192.168.40.0/24 |
-| 50 | Aula Videojuegos / VR | 192.168.20.128/25 |
-| 60 | Aula SMR | 192.168.60.0/24 |
-| 70 | Secretaría | 192.168.100.48/28 |
-| 99 | Gestión de equipos | 192.168.200.0/27 |
-| 100 | Profesores | 192.168.100.0/27 |
-| 120 | Dirección | 192.168.100.64/29 |
+| 10 | ASIR classroom | 192.168.10.0/24 |
+| 20 | DAW classroom | 192.168.20.0/25 |
+| 30 | Workshop classroom | 192.168.30.0/24 |
+| 40 | Cybersecurity master's | 192.168.40.0/24 |
+| 50 | Video games / VR classroom | 192.168.20.128/25 |
+| 60 | SMR classroom | 192.168.60.0/24 |
+| 70 | Administration office | 192.168.100.48/28 |
+| 99 | Device management | 192.168.200.0/27 |
+| 100 | Teachers | 192.168.100.0/27 |
+| 120 | Management | 192.168.100.64/29 |
 | 140 | Marketing | 192.168.100.72/29 |
 | 170 | VoIP | 192.168.100.32/28 |
-| 300 | Wi-Fi privada | 192.168.150.0/24 |
-| 350 | Wi-Fi pública | 192.168.160.0/24 |
-| 400 | Servidores (DHCP, RADIUS) | 192.168.200.32/28 |
-| 450 | CPD | 192.168.201.0/24 |
-| 600 | Puertos sin uso | 192.168.240.0/24 |
-| 999 | VLAN nativa, sin hosts | 192.168.250.0/24 |
+| 300 | Private Wi-Fi | 192.168.150.0/24 |
+| 350 | Public Wi-Fi | 192.168.160.0/24 |
+| 400 | Servers (DHCP, RADIUS) | 192.168.200.32/28 |
+| 450 | Data centre | 192.168.201.0/24 |
+| 600 | Unused ports | 192.168.240.0/24 |
+| 999 | Native VLAN, no hosts | 192.168.250.0/24 |
 
-Los puertos de acceso que no se usan están asignados a la VLAN 600.
+Unused access ports are assigned to VLAN 600.
 
-## Redundancia
+## Redundancy
 
-- **HSRPv2** está configurado en R1 y R2, pero no llega a dar redundancia: cada router lo tiene en un enlace /30 distinto. Ver [Pendiente](#pendiente).
-- **OSPF** (proceso 1, área 0) entre los tres cores, que forman la adyacencia por la VLAN 99. Las rutas por defecto estáticas hacia los routers tienen distancia administrativa 200 y quedan como respaldo.
-- **EtherChannel LACP** en modo `active` entre los tres cores: Po1 (CORE1–CORE3), Po2 (CORE1–CORE2) y Po3 (CORE2–CORE3).
-- **STP**: CORE1 es la raíz de todas las VLAN (prioridad 24576).
-- Cada switch de acceso sube al núcleo por dos trunks (Fa0/23 y Fa0/24).
+- **HSRPv2** is configured on R1 and R2 but does not provide redundancy: each router has it on a different /30 link. See [Pending](#pending).
+- **OSPF** (process 1, area 0) between the three cores, which form their adjacency over VLAN 99. The static default routes towards the routers have an administrative distance of 200 and act as backup.
+- **LACP EtherChannel** in `active` mode between the three cores: Po1 (CORE1–CORE3), Po2 (CORE1–CORE2) and Po3 (CORE2–CORE3).
+- **STP**: CORE1 is the root for every VLAN (priority 24576).
+- Each access switch connects to the core through two trunks (Fa0/23 and Fa0/24).
 
-## Seguridad
+## Security
 
-Gestión:
+Management:
 
-- SSH v2 como único acceso remoto (`transport input ssh`).
-- ACL `SSH-ADMIN` en las líneas VTY de los cores y los switches de acceso: solo se puede entrar desde la VLAN 99. En R1 y R2 está [pendiente](#pendiente).
-- Login contra RADIUS (192.168.200.38) en los switches de acceso, con usuario local de respaldo. Los cores y los routers no usan RADIUS.
-- `service password-encryption`, `enable secret` y longitud mínima de contraseña de 10 caracteres en los routers.
+- SSH v2 as the only remote access (`transport input ssh`).
+- `SSH-ADMIN` ACL on the VTY lines of the cores and access switches: login is only possible from VLAN 99. On R1 and R2 it is [pending](#pending).
+- RADIUS login (192.168.200.38) on the access switches, with a local user as fallback. The cores and routers do not use RADIUS.
+- `service password-encryption`, `enable secret` and a minimum password length of 10 characters on the routers.
 
-Capa 2, en los switches de acceso:
+Layer 2, on the access switches:
 
-- DHCP snooping por VLAN, activo en 9 de los 11 switches ([faltan dos](#pendiente)). Los uplinks al núcleo son puertos de confianza; los puertos de usuario tienen un límite de 30 paquetes/s.
-- 802.1X contra RADIUS en los switches de cinco aulas (ASIR, DAW, SMR, Taller y Videojuegos).
-- Port-security con un máximo de 3 MAC por puerto y aprendizaje `sticky`.
-- VLAN nativa 999 sin hosts en los uplinks al núcleo, con lista explícita de VLAN permitidas.
+- Per-VLAN DHCP snooping, active on 9 of the 11 switches ([two are missing](#pending)). The core uplinks are trusted ports; user ports are limited to 30 packets/s.
+- 802.1X against RADIUS on the switches of five classrooms (ASIR, DAW, SMR, Workshop and Video games).
+- Port-security with a maximum of 3 MAC addresses per port and `sticky` learning.
+- Native VLAN 999 without hosts on the core uplinks, with an explicit list of allowed VLANs.
 
-Las contraseñas, los hashes y la clave RADIUS de las configuraciones están sustituidos por `<REDACTED>`. Una comprobación en GitHub Actions falla si algún archivo vuelve a incluir un hash sin tapar.
+Passwords, hashes and the RADIUS key in the configurations are replaced with `<REDACTED>`. A GitHub Actions check fails if any file includes an unredacted hash again.
 
-## Verificación
+## Verification
 
-| Área | Comandos |
+| Area | Commands |
 |---|---|
-| VLAN y trunks | `show vlan brief`, `show interfaces trunk` |
+| VLANs and trunks | `show vlan brief`, `show interfaces trunk` |
 | EtherChannel | `show etherchannel summary` |
 | STP | `show spanning-tree root` |
 | OSPF | `show ip ospf neighbor`, `show ip route ospf` |
 | HSRP | `show standby brief` |
 | DHCP snooping | `show ip dhcp snooping` |
-| Gestión | SSH a 192.168.200.x desde la VLAN 99 |
+| Management | SSH to 192.168.200.x from VLAN 99 |
 
-Durante el montaje corregí fallos de VLAN nativa entre trunks, de routing entre VLAN y de negociación LACP.
+While building it I fixed native VLAN mismatches between trunks, inter-VLAN routing faults and LACP negotiation problems.
 
-## Memoria y configuraciones
+## Report and configurations
 
-La memoria y los archivos de `Configs/` se sacaron en momentos distintos del proyecto. Al compararlos, esto es lo que no coincide:
+The report and the files in `Configs/` were taken at different points of the project. Comparing them, this is what does not match:
 
-| Tema | Memoria (PDF) | `Configs/` |
+| Topic | Report (PDF) | `Configs/` |
 |---|---|---|
-| OSPF en R1 y R2 | Sí, con la captura de los vecinos (abajo) | No: R1 y R2 usan rutas estáticas hacia los ISP |
-| ACL por departamento | Aplicadas en las SVI | Creadas en CORE1, sin aplicar |
-| `enable secret` | Tipo 9 (scrypt) | Tipo 5 (MD5) |
-| VLAN 400 y 450 | CPD y Exámenes | Direccionamiento idéntico; los archivos no guardan el nombre. La tabla de arriba usa Servidores y CPD |
-| Firewall ASA y DMZ | Descritos en el diseño | No hay configuración de ASA |
-| Dynamic ARP Inspection | Diseño teórico | No configurado |
+| OSPF on R1 and R2 | Yes, with the neighbour screenshot (below) | No: R1 and R2 use static routes towards the ISPs |
+| Per-department ACLs | Applied on the SVIs | Created on CORE1, not applied |
+| `enable secret` | Type 9 (scrypt) | Type 5 (MD5) |
+| VLANs 400 and 450 | Data centre and Exams | Identical addressing; the files do not store the name. The table above uses Servers and Data centre |
+| ASA firewall and DMZ | Described in the design | There is no ASA configuration |
+| Dynamic ARP Inspection | Theoretical design | Not configured |
 
-Si algo no coincide, lo que se puede comprobar en este repositorio son los archivos de `Configs/`.
+If something does not match, what can be checked in this repository are the files in `Configs/`.
 
-![Salida de show ip ospf neighbor en CORE1, CORE2, CORE3, R1 y R2, todos en estado FULL](docs/img/ospf-vecinos.png)
+![Output of show ip ospf neighbor on CORE1, CORE2, CORE3, R1 and R2, all in FULL state](docs/img/ospf-vecinos.png)
 
-*Vecinos OSPF en la versión de la memoria: los cinco equipos de capa 3 en estado FULL.*
+*OSPF neighbours in the version of the report: all five layer-3 devices in FULL state.*
 
-## Pendiente
+## Pending
 
-- **HSRP en los cores.** Los equipos usan como puerta de enlace la SVI de CORE1 (.1), así que si CORE1 cae se quedan sin salida. El HSRP de R1 y R2 no lo evita: están en redes /30 distintas y la IP virtual 192.168.1.254 no pertenece a ninguna. La solución es configurarlo en las SVI de los cores, con la .1 como IP virtual.
-- `Fa0/3` de SW-MARKETING está en la VLAN 70 (Secretaría) en vez de en la 140.
-- `ip dhcp snooping` (el comando global) falta en SW-ASIR y SW-TALLER. Tienen la lista de VLAN, pero sin ese comando la protección no actúa.
-- R1 y R2 aceptan SSH desde cualquier red: falta crear la ACL `SSH-ADMIN` y aplicarla en las líneas VTY.
-- Dos puertos con teléfono y PC son trunk en vez de acceso con VLAN de voz: `Fa0/3` de SW-PROFESORES (nativa 100) y de SW-SECRETARIA (nativa 70). En SW-SALON, `Fa0/22` y `Gi0/1` usan la nativa 99 para la gestión de los puntos de acceso. Los EtherChannel entre cores no definen VLAN nativa, así que usan la 1.
-- CORE1 tiene definidas las ACL por departamento (`ACL-SECRETARIA`, `ACL-DIRECCION`, `ACL-WIFI-PUBLICA`…), pero todavía no están aplicadas a las SVI con `ip access-group` ni replicadas en CORE2 y CORE3.
-- R1 y R2 no tienen NAT configurado.
+- **HSRP on the cores.** Hosts use the CORE1 SVI (.1) as their default gateway, so if CORE1 goes down they lose their way out. HSRP on R1 and R2 does not prevent it: they are on different /30 networks and the virtual IP 192.168.1.254 belongs to neither. The fix is to configure it on the core SVIs, with .1 as the virtual IP.
+- `Fa0/3` on SW-MARKETING is in VLAN 70 (Administration office) instead of 140.
+- `ip dhcp snooping` (the global command) is missing on SW-ASIR and SW-TALLER. They have the VLAN list, but without that command the protection does nothing.
+- R1 and R2 accept SSH from any network: the `SSH-ADMIN` ACL still has to be created and applied to the VTY lines.
+- Two ports with a phone and a PC are trunks instead of access ports with a voice VLAN: `Fa0/3` on SW-PROFESORES (native 100) and on SW-SECRETARIA (native 70). On SW-SALON, `Fa0/22` and `Gi0/1` use native VLAN 99 to manage the access points. The EtherChannels between cores do not define a native VLAN, so they use VLAN 1.
+- CORE1 defines the per-department ACLs (`ACL-SECRETARIA`, `ACL-DIRECCION`, `ACL-WIFI-PUBLICA`…), but they are not yet applied to the SVIs with `ip access-group` or replicated on CORE2 and CORE3.
+- R1 and R2 have no NAT configured.
 
-Revisión de hardening (diciembre de 2026), cosas que una auditoría marcaría:
+Hardening review (December 2026), what an audit would flag:
 
-| Falta | Por qué importa |
+| Missing | Why it matters |
 |---|---|
-| BPDU Guard y PortFast en los puertos de acceso | Un switch conectado en un aula podría participar en STP y mover la raíz. |
-| Dynamic ARP Inspection | DHCP snooping ya está activo, que es lo que DAI necesita para frenar el ARP spoofing. |
-| `exec-timeout` en consola y VTY | Una sesión de administración abierta queda disponible para quien llegue después. |
-| Syslog centralizado y NTP en todos los equipos | Sin logs con hora fiable no se puede reconstruir un incidente. |
-| `enable secret` tipo 8/9 en vez de tipo 5 | El tipo 5 es MD5; el tipo 7 de `service password-encryption` solo oculta a la vista y se revierte al momento. |
+| BPDU Guard and PortFast on access ports | A switch plugged in in a classroom could take part in STP and move the root. |
+| Dynamic ARP Inspection | DHCP snooping is already active, which is what DAI needs to stop ARP spoofing. |
+| `exec-timeout` on console and VTY | An open admin session stays available to whoever comes next. |
+| Centralised syslog and NTP on every device | Without logs with reliable timestamps an incident cannot be reconstructed. |
+| `enable secret` type 8/9 instead of type 5 | Type 5 is MD5; type 7 from `service password-encryption` only hides the text from view and is reversed instantly. |
 
-## Estructura
+## Structure
 
 ```text
 Configs/
 ├── routers/    R1_config.txt, R2_config.txt
 ├── cores/      CORE1-config.txt, CORE2-config.txt, CORE3-config.txt
-└── switches/   SW-<ZONA>-config.txt (11 archivos)
-docs/img/       topología y vecinos OSPF
+└── switches/   SW-<AREA>-config.txt (11 files)
+docs/img/       topology and OSPF neighbours
 Infraestructura_Red_Empresarial_Portfolio_Adria_Julian.pdf
 ```
 
-## Licencia
+## License
 
-[MIT](LICENSE): puedes reutilizar las configuraciones y la memoria citando al autor.
+[MIT](LICENSE): you may reuse the configurations and the report as long as you credit the author.
 
-## Autor
+## Author
 
-Adrià Julián, estudiante de CFGS ASIR con perfil de ciberseguridad.
-[Web](https://www.adriajulian.com/) · [LinkedIn](https://www.linkedin.com/in/adriajulian/)
+Adrià Julián, ASIR student (Spanish higher vocational degree in systems and network administration) with a cybersecurity profile.
+[Website](https://www.adriajulian.com/) · [LinkedIn](https://www.linkedin.com/in/adriajulian/)
