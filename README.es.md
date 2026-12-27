@@ -155,9 +155,17 @@ docs/img/       topología y vecinos OSPF
 Infraestructura_Red_Empresarial_Portfolio_Adria_Julian.pdf
 ```
 
+## Uso responsable
+
+Este laboratorio es material de estudio. Aplica estas configuraciones solo en laboratorios o en redes tuyas o que tengas permiso por escrito para administrar.
+
+No es aceptable usar este proyecto para actividades ilegales o dañinas. El permiso para usar el código no es permiso para acceder a sistemas ajenos. Eres responsable del uso que hagas.
+
 ## Licencia
 
-[MIT](LICENSE): puedes reutilizar las configuraciones y la memoria citando al autor.
+[CC BY-NC-ND 4.0](LICENSE) ([resumen](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es)). Puedes compartir el material original gratis si citas al autor. No puedes usarlo con fines comerciales ni publicar versiones modificadas.
+
+Las versiones publicadas antes del 28 de diciembre de 2026 salieron con la licencia MIT y la conservan. Las dependencias de terceros mantienen sus propias licencias.
 
 ## Autor
 
