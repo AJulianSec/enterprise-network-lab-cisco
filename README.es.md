@@ -89,7 +89,7 @@ Capa 2, en los switches de acceso:
 - Port-security con un máximo de 3 MAC por puerto y aprendizaje `sticky`.
 - VLAN nativa 999 sin hosts en los uplinks al núcleo, con lista explícita de VLAN permitidas.
 
-Las contraseñas, los hashes y la clave RADIUS de las configuraciones están sustituidos por `<REDACTED>`. Una comprobación en GitHub Actions falla si algún archivo vuelve a incluir un hash sin tapar.
+Las contraseñas, los hashes y la clave RADIUS de las configuraciones están sustituidos por `<REDACTED>`. Una comprobación en GitHub Actions falla si algún archivo vuelve a incluir un hash sin tapar, o si una línea VTY usa una ACL que ese mismo archivo no define.
 
 ## Verificación
 
@@ -117,6 +117,8 @@ La memoria y los archivos de `Configs/` se sacaron en momentos distintos del pro
 | VLAN 400 y 450 | CPD y Exámenes | Direccionamiento idéntico; los archivos no guardan el nombre. La tabla de arriba usa Servidores y CPD |
 | Firewall ASA y DMZ | Descritos en el diseño | No hay configuración de ASA |
 | Dynamic ARP Inspection | Diseño teórico | No configurado |
+
+Hay dos arreglos hechos a mano en los archivos de los cores después de exportarlos (diciembre de 2026) que aún falta probar en Packet Tracer: la ACL `SSH-ADMIN` estaba aplicada en las líneas VTY pero no definida, así que no filtraba nada, y CORE1 usaba `login` en vez de `login local`, que es lo que SSH necesita sin AAA.
 
 Si algo no coincide, lo que se puede comprobar en este repositorio son los archivos de `Configs/`.
 

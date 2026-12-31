@@ -270,6 +270,10 @@ ip flow-export version 9
 !
 !
 !
+ip access-list standard SSH-ADMIN
+ permit 192.168.200.0 0.0.0.31
+ deny any
+!
 banner motd #Acceso no authorizado#
 !
 !

@@ -347,6 +347,10 @@ ip access-list extended ACL-DESCONECTADO
  deny ip 192.168.240.0 0.0.0.255 192.168.0.0 0.0.255.255
  permit ip 192.168.240.0 0.0.0.255 any
 !
+ip access-list standard SSH-ADMIN
+ permit 192.168.200.0 0.0.0.31
+ deny any
+!
 banner motd #Acceso no auhorizado#
 !
 !
@@ -361,12 +365,12 @@ line aux 0
 line vty 0 4
  access-class SSH-ADMIN in
  password 7 <REDACTED>
- login
+ login local
  transport input ssh
 line vty 5 15
  access-class SSH-ADMIN in
  password 7 <REDACTED>
- login
+ login local
  transport input ssh
 !
 !

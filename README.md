@@ -91,7 +91,7 @@ Layer 2, on the access switches:
 - Port-security with a maximum of 3 MAC addresses per port and `sticky` learning.
 - Native VLAN 999 without hosts on the core uplinks, with an explicit list of allowed VLANs.
 
-Passwords, hashes and the RADIUS key in the configurations are replaced with `<REDACTED>`. A GitHub Actions check fails if any file includes an unredacted hash again.
+Passwords, hashes and the RADIUS key in the configurations are replaced with `<REDACTED>`. A GitHub Actions check fails if any file includes an unredacted hash again, or if a VTY line uses an ACL that the same file does not define.
 
 ## Verification
 
@@ -119,6 +119,8 @@ The report and the files in `Configs/` were taken at different points of the pro
 | VLANs 400 and 450 | Data centre and Exams | Identical addressing; the files do not store the name. The table above uses Servers and Data centre |
 | ASA firewall and DMZ | Described in the design | There is no ASA configuration |
 | Dynamic ARP Inspection | Theoretical design | Not configured |
+
+Two fixes were made by hand in the core files after exporting them (December 2026) and still have to be tested in Packet Tracer: the `SSH-ADMIN` ACL was applied to the VTY lines but never defined, so it filtered nothing, and CORE1 used `login` instead of `login local`, which SSH needs without AAA.
 
 If something does not match, what can be checked in this repository are the files in `Configs/`.
 
