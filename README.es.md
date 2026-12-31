@@ -67,10 +67,11 @@ Los puertos de acceso que no se usan están asignados a la VLAN 600.
 
 ## Redundancia
 
-- **HSRPv2** está configurado en R1 y R2, pero no llega a dar redundancia: cada router lo tiene en un enlace /30 distinto. Ver [Pendiente](#pendiente).
-- **OSPF** (proceso 1, área 0) entre los tres cores, que forman la adyacencia por la VLAN 99. Las rutas por defecto estáticas hacia los routers tienen distancia administrativa 200 y quedan como respaldo.
+- **HSRPv2** en las SVI de los cores, con la primera dirección de cada VLAN como puerta de enlace virtual: CORE1 activo (prioridad 120), CORE2 de respaldo (110) y CORE3 detrás (100). En Dirección y Marketing, que son /29, solo participan CORE1 y CORE2 para no gastar otra dirección.
+- **OSPF** (proceso 1, área 0) entre los tres cores, por la VLAN 99, y con R1 y R2 por los enlaces /30. Los dos routers anuncian la ruta por defecto, con métrica 10 en R1 y 20 en R2: si cae el ISP de R1, el tráfico sale por R2.
+- **NAT** (PAT) en R1 y R2, cada uno por su enlace con el ISP (`Serial0/1/1`). El segundo enlace serie de cada router no se usa.
 - **EtherChannel LACP** en modo `active` entre los tres cores: Po1 (CORE1–CORE3), Po2 (CORE1–CORE2) y Po3 (CORE2–CORE3).
-- **STP**: CORE1 es la raíz de todas las VLAN (prioridad 24576).
+- **STP**: CORE1 es la raíz de todas las VLAN (prioridad 24576) y CORE2 la secundaria (28672).
 - Cada switch de acceso sube al núcleo por dos trunks (Fa0/23 y Fa0/24).
 
 ## Seguridad
@@ -78,14 +79,17 @@ Los puertos de acceso que no se usan están asignados a la VLAN 600.
 Gestión:
 
 - SSH v2 como único acceso remoto (`transport input ssh`).
-- ACL `SSH-ADMIN` en las líneas VTY de los cores y los switches de acceso: solo se puede entrar desde la VLAN 99. En R1 y R2 está [pendiente](#pendiente).
+- ACL `SSH-ADMIN` en las líneas VTY de todos los equipos: solo se puede entrar desde la VLAN 99. Las sesiones se cierran a los 5 minutos de inactividad.
+- ACL por departamento, iguales en los tres cores y aplicadas en la entrada de cada SVI. Permiten DHCP, DNS, los servicios de cada grupo e Internet, y cortan el resto de la red interna. Las VLAN 99, 400 y 450 no tienen ACL.
 - Login contra RADIUS (192.168.200.38) en los switches de acceso, con usuario local de respaldo. Los cores y los routers no usan RADIUS.
 - `service password-encryption`, `enable secret` y longitud mínima de contraseña de 10 caracteres en los routers.
 
 Capa 2, en los switches de acceso:
 
-- DHCP snooping por VLAN, activo en 9 de los 11 switches ([faltan dos](#pendiente)). Los uplinks al núcleo son puertos de confianza; los puertos de usuario tienen un límite de 30 paquetes/s.
-- 802.1X contra RADIUS en los switches de cinco aulas (ASIR, DAW, SMR, Taller y Videojuegos).
+- DHCP snooping por VLAN en los 11 switches. Los uplinks al núcleo son puertos de confianza; los puertos de usuario tienen un límite de 30 paquetes/s.
+- Dynamic ARP Inspection en las VLAN de usuario de ocho switches. No está en Secretaría, Salón ni CPD, donde hay equipos que pueden tener IP fija (impresora, puntos de acceso y servidores) y DAI los bloquearía.
+- PortFast y BPDU Guard en los puertos de acceso.
+- 802.1X contra RADIUS en los switches de cinco aulas (ASIR, DAW, SMR, Taller y Videojuegos), solo en `Fa0/1` (gestión) y `Fa0/2` (profesor). Los puertos de alumnos no lo usan.
 - Port-security con un máximo de 3 MAC por puerto y aprendizaje `sticky`.
 - VLAN nativa 999 sin hosts en los uplinks al núcleo, con lista explícita de VLAN permitidas.
 
@@ -111,14 +115,14 @@ La memoria y los archivos de `Configs/` se sacaron en momentos distintos del pro
 
 | Tema | Memoria (PDF) | `Configs/` |
 |---|---|---|
-| OSPF en R1 y R2 | Sí, con la captura de los vecinos (abajo) | No: R1 y R2 usan rutas estáticas hacia los ISP |
-| ACL por departamento | Aplicadas en las SVI | Creadas en CORE1, sin aplicar |
+| OSPF en R1 y R2 | Sí, con la captura de los vecinos (abajo) | Añadido a mano después de exportar |
+| ACL por departamento | Aplicadas en las SVI | Reescritas y aplicadas después de exportar |
 | `enable secret` | Tipo 9 (scrypt) | Tipo 5 (MD5) |
 | VLAN 400 y 450 | CPD y Exámenes | Direccionamiento idéntico; los archivos no guardan el nombre. La tabla de arriba usa Servidores y CPD |
 | Firewall ASA y DMZ | Descritos en el diseño | No hay configuración de ASA |
-| Dynamic ARP Inspection | Diseño teórico | No configurado |
+| Dynamic ARP Inspection | Diseño teórico | Añadido en ocho switches, sin probar |
 
-Hay dos arreglos hechos a mano en los archivos de los cores después de exportarlos (diciembre de 2026) que aún falta probar en Packet Tracer: la ACL `SSH-ADMIN` estaba aplicada en las líneas VTY pero no definida, así que no filtraba nada, y CORE1 usaba `login` en vez de `login local`, que es lo que SSH necesita sin AAA.
+En diciembre de 2026 corregí a mano estos archivos después de exportarlos: HSRP, OSPF y NAT en los routers, ACL, VLAN nativa, puertos de voz, una IP de gestión duplicada y las protecciones de capa 2. Los comprobé con [Batfish](https://github.com/batfish/batfish), que simula rutas y ACL a partir de las configuraciones: hay salida a Internet y vuelta también sin CORE1, sin R1 o sin el ISP de R1. **Falta probarlos en Packet Tracer**; Batfish no comprobó la elección de HSRP, DAI, 802.1X ni BPDU Guard.
 
 Si algo no coincide, lo que se puede comprobar en este repositorio son los archivos de `Configs/`.
 
@@ -128,23 +132,11 @@ Si algo no coincide, lo que se puede comprobar en este repositorio son los archi
 
 ## Pendiente
 
-- **HSRP en los cores.** Los equipos usan como puerta de enlace la SVI de CORE1 (.1), así que si CORE1 cae se quedan sin salida. El HSRP de R1 y R2 no lo evita: están en redes /30 distintas y la IP virtual 192.168.1.254 no pertenece a ninguna. La solución es configurarlo en las SVI de los cores, con la .1 como IP virtual.
-- `Fa0/3` de SW-MARKETING está en la VLAN 70 (Secretaría) en vez de en la 140.
-- `ip dhcp snooping` (el comando global) falta en SW-ASIR y SW-TALLER. Tienen la lista de VLAN, pero sin ese comando la protección no actúa.
-- R1 y R2 aceptan SSH desde cualquier red: falta crear la ACL `SSH-ADMIN` y aplicarla en las líneas VTY.
-- Dos puertos con teléfono y PC son trunk en vez de acceso con VLAN de voz: `Fa0/3` de SW-PROFESORES (nativa 100) y de SW-SECRETARIA (nativa 70). En SW-SALON, `Fa0/22` y `Gi0/1` usan la nativa 99 para la gestión de los puntos de acceso. Los EtherChannel entre cores no definen VLAN nativa, así que usan la 1.
-- CORE1 tiene definidas las ACL por departamento (`ACL-SECRETARIA`, `ACL-DIRECCION`, `ACL-WIFI-PUBLICA`…), pero todavía no están aplicadas a las SVI con `ip access-group` ni replicadas en CORE2 y CORE3.
-- R1 y R2 no tienen NAT configurado.
-
-Revisión de hardening (diciembre de 2026), cosas que una auditoría marcaría:
-
-| Falta | Por qué importa |
-|---|---|
-| BPDU Guard y PortFast en los puertos de acceso | Un switch conectado en un aula podría participar en STP y mover la raíz. |
-| Dynamic ARP Inspection | DHCP snooping ya está activo, que es lo que DAI necesita para frenar el ARP spoofing. |
-| `exec-timeout` en consola y VTY | Una sesión de administración abierta queda disponible para quien llegue después. |
-| Syslog centralizado y NTP en todos los equipos | Sin logs con hora fiable no se puede reconstruir un incidente. |
-| `enable secret` tipo 8/9 en vez de tipo 5 | El tipo 5 es MD5; el tipo 7 de `service password-encryption` solo oculta a la vista y se revierte al momento. |
+- Probar en Packet Tracer los cambios de diciembre de 2026.
+- Excluir en el servidor DHCP las direcciones que ahora usa CORE1: la última de cada VLAN, salvo en las 120 y 140, donde es la tercera.
+- En SW-SALON, `Fa0/22` y `Gi0/1` usan la nativa 99 para la gestión de los puntos de acceso.
+- No hay syslog centralizado: sin logs reunidos es difícil reconstruir un incidente.
+- `enable secret` es de tipo 5 (MD5) en vez de 8 o 9.
 
 ## Estructura
 
