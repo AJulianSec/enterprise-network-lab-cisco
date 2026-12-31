@@ -1,7 +1,7 @@
 !
 version 15.0
-no service timestamps log datetime msec
-no service timestamps debug datetime msec
+service timestamps log datetime msec
+service timestamps debug datetime msec
 service password-encryption
 !
 hostname SW-ASIR
@@ -30,6 +30,10 @@ username SchoolAdmin secret 5 <REDACTED>
 ip dhcp snooping vlan 10,99-100,600,999
 !
 dot1x system-auth-control
+no ip dhcp snooping information option
+ip dhcp snooping
+ip arp inspection vlan 10,100
+!
 spanning-tree mode pvst
 spanning-tree extend system-id
 !
@@ -39,9 +43,11 @@ interface FastEthernet0/1
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
  authentication port-control auto
  dot1x pae authenticator
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/2
  switchport access vlan 100
@@ -49,10 +55,12 @@ interface FastEthernet0/2
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
  switchport port-security mac-address sticky 00D0.9790.6465
  authentication port-control auto
  dot1x pae authenticator
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/3
  switchport access vlan 10
@@ -60,8 +68,10 @@ interface FastEthernet0/3
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
  switchport port-security mac-address sticky 00E0.8FA8.D609
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/4
  switchport access vlan 10
@@ -69,7 +79,9 @@ interface FastEthernet0/4
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/5
  switchport access vlan 10
@@ -77,7 +89,9 @@ interface FastEthernet0/5
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/6
  switchport access vlan 10
@@ -85,7 +99,9 @@ interface FastEthernet0/6
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/7
  switchport access vlan 10
@@ -93,7 +109,9 @@ interface FastEthernet0/7
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/8
  switchport access vlan 10
@@ -101,7 +119,9 @@ interface FastEthernet0/8
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/9
  switchport access vlan 10
@@ -109,7 +129,9 @@ interface FastEthernet0/9
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/10
  switchport access vlan 10
@@ -117,7 +139,9 @@ interface FastEthernet0/10
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/11
  switchport access vlan 10
@@ -125,7 +149,9 @@ interface FastEthernet0/11
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/12
  switchport access vlan 10
@@ -133,7 +159,9 @@ interface FastEthernet0/12
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/13
  switchport access vlan 10
@@ -141,7 +169,9 @@ interface FastEthernet0/13
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/14
  switchport access vlan 10
@@ -149,7 +179,9 @@ interface FastEthernet0/14
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/15
  switchport access vlan 10
@@ -157,7 +189,9 @@ interface FastEthernet0/15
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/16
  switchport access vlan 10
@@ -165,7 +199,9 @@ interface FastEthernet0/16
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/17
  switchport access vlan 10
@@ -173,7 +209,9 @@ interface FastEthernet0/17
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/18
  switchport access vlan 10
@@ -181,7 +219,9 @@ interface FastEthernet0/18
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/19
  switchport access vlan 10
@@ -189,7 +229,9 @@ interface FastEthernet0/19
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/20
  switchport access vlan 10
@@ -197,7 +239,9 @@ interface FastEthernet0/20
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/21
  switchport access vlan 10
@@ -205,8 +249,10 @@ interface FastEthernet0/21
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
  shutdown
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/22
  switchport access vlan 10
@@ -214,20 +260,24 @@ interface FastEthernet0/22
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
  shutdown
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface FastEthernet0/23
  switchport trunk native vlan 999
  switchport trunk allowed vlan 10,99-100,600,999
  ip dhcp snooping trust
  switchport mode trunk
+ ip arp inspection trust
 !
 interface FastEthernet0/24
  switchport trunk native vlan 999
  switchport trunk allowed vlan 10,99-100,600,999
  ip dhcp snooping trust
  switchport mode trunk
+ ip arp inspection trust
 !
 interface GigabitEthernet0/1
  switchport access vlan 600
@@ -235,8 +285,10 @@ interface GigabitEthernet0/1
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
  shutdown
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface GigabitEthernet0/2
  switchport access vlan 600
@@ -244,8 +296,10 @@ interface GigabitEthernet0/2
  switchport mode access
  switchport port-security
  switchport port-security maximum 3
- switchport port-security mac-address sticky 
+ switchport port-security mac-address sticky
  shutdown
+ spanning-tree portfast
+ spanning-tree bpduguard enable
 !
 interface Vlan1
  no ip address
@@ -267,15 +321,18 @@ ip access-list standard SSH-ADMIN
  deny any
 line con 0
  password 7 <REDACTED>
+ exec-timeout 5 0
 !
 line vty 0 4
  access-class SSH-ADMIN in
  password 7 <REDACTED>
  transport input ssh
+ exec-timeout 5 0
 line vty 5 15
  access-class SSH-ADMIN in
  password 7 <REDACTED>
  transport input ssh
+ exec-timeout 5 0
 !
 !
 !
