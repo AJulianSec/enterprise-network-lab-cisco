@@ -1,7 +1,7 @@
 !
 version 15.4
-no service timestamps log datetime msec
-no service timestamps debug datetime msec
+service timestamps log datetime msec
+service timestamps debug datetime msec
 service password-encryption
 security passwords min-length 10
 !
@@ -49,15 +49,14 @@ interface GigabitEthernet0/0/0
  ip address 192.168.1.13 255.255.255.252
  duplex auto
  speed auto
- standby version 2
- standby 1 ip 192.168.1.254
- standby 1 preempt
+ ip nat inside
 !
 interface GigabitEthernet0/0/1
  description link to Core2
  ip address 192.168.1.9 255.255.255.252
  duplex auto
  speed auto
+ ip nat inside
 !
 interface GigabitEthernet0/0/2
  no ip address
@@ -72,6 +71,7 @@ interface Serial0/1/0
 interface Serial0/1/1
  description connection to ISP1
  ip address 81.46.1.1 255.255.255.252
+ ip nat outside
 !
 interface GigabitEthernet0/2/0
  description connection to CORE2
@@ -106,21 +106,42 @@ interface Vlan998
 !
 router rip
 !
+router ospf 1
+ router-id 5.5.5.5
+ log-adjacency-changes
+ passive-interface default
+ no passive-interface GigabitEthernet0/0/0
+ no passive-interface GigabitEthernet0/0/1
+ network 192.168.1.8 0.0.0.3 area 0
+ network 192.168.1.12 0.0.0.3 area 0
+ default-information originate metric 20
+!
 ip classless
-ip route 0.0.0.0 0.0.0.0 Serial0/1/1 10
+!
+ip route 0.0.0.0 0.0.0.0 Serial0/1/1
 !
 ip flow-export version 9
 !
 !
+!
+ip access-list standard NAT-INSIDE
+ permit 192.168.0.0 0.0.255.255
+ip nat inside source list NAT-INSIDE interface Serial0/1/1 overload
+ip access-list standard SSH-ADMIN
+ permit 192.168.200.0 0.0.0.31
+ deny any
 !
 banner motd #Unhautorized access #
 !
 !
 !
 !
+ntp server 192.168.200.39
+!
 line con 0
  password 7 <REDACTED>
  login
+ exec-timeout 5 0
 !
 line aux 0
 !
@@ -128,6 +149,8 @@ line vty 0 4
  password 7 <REDACTED>
  login local
  transport input ssh
+ access-class SSH-ADMIN in
+ exec-timeout 5 0
 !
 !
 !
